@@ -1,0 +1,4 @@
+pyswisseph==2.10.3.2
+fastapi==0.115.0
+uvicorn==0.30.6
+ephem==4.2.1  # dev: independent cross-validation

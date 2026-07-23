@@ -1,0 +1,13 @@
+vastu-panchang-engine
+Copyright (c) 2026 Vastu One
+
+This product uses the Swiss Ephemeris (https://www.astro.com/swisseph/),
+Copyright (c) Astrodienst AG, Zurich, licensed under the GNU Affero General
+Public License (AGPL) version 3.
+
+Because this service is distributed / offered over a network under AGPL-3.0,
+the complete corresponding source code of THIS service is made available to
+its users at: <PUBLIC_REPO_URL>
+
+Ephemeris longitudes are computed sidereally using the Lahiri (Chitrapaksha)
+ayanamsa, consistent with the Government of India Rashtriya Panchang.

@@ -1,0 +1,14 @@
+This repository is licensed under the GNU Affero General Public License v3.0
+(AGPL-3.0), because it links the Swiss Ephemeris (AGPL-3.0).
+
+ACTION REQUIRED WHEN CREATING THE GITHUB REPO:
+  Select "GNU Affero General Public License v3.0" in GitHub's license picker,
+  OR paste the canonical full text from https://www.gnu.org/licenses/agpl-3.0.txt
+  into this file. The full license text MUST be present in the published repo.
+
+Summary of your obligation (not legal advice):
+  - Keep THIS repo public (or offer its full source to any user on request).
+  - This repo contains ONLY the panchang engine — no business logic, no
+    customer data, no AI prompts, no CRM. Nothing proprietary is exposed.
+  - The main vastu.one app stays in a separate private repo and communicates
+    with this engine only over HTTP, so its source is NOT covered.
