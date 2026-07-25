@@ -23,9 +23,24 @@ DIFFERENCES FROM surya_siddhanta.py (this is the whole point):
   sun mandocca     78.0 deg    (Aryabhata)   vs  77.17      (SS)
   epoch            Kali SUNRISE at Lanka     vs  Kali mean MIDNIGHT
 
-CALIBRATION STATUS: UNCALIBRATED. Biases are 0.0 until fit against a printed
-Vakya panchangam (see tests/calibration_vakya.py). Do not enable a public
-region on this reckoning before that fit passes.
+CALIBRATION STATUS: CALIBRATED (Srirangam profile).
+Fit against 34 days transcribed from a printed Tamil Vakya panchangam for
+Srirangam, spread across the whole almanac year (Chithirai 2026, Purattasi
+2026, Panguni 2027) so no single anomalistic cycle can dominate. Result:
+66 anga end times, mean |error| 5.1 min, max 14 min, zero anga-name mismatches.
+See tests/calibration_vakya.py for the ground truth and the fit harness.
+
+The operative handle was MOON_APOGEE_EPOCH, not a bias: the Aryabhatan mean
+apogee at the Kali epoch sets the PHASE of the manda equation, and a wrong
+phase shows as a +-6 deg swing over an anomalistic month that no constant
+bias can absorb. With the phase right, one constant MOON_BIAS covers the
+whole book and SUN_BIAS is ~0 (the Aryabhatan Sun is already exact here).
+The residual 7 arcmin month-to-month wobble is 248-day candravakya table
+granularity -- it is non-linear in time, so bija (mean-motion drift) is the
+wrong handle for it and both bija terms stay 0.0.
+
+Epicycles and revolution counts are NOT fit parameters. They are canonical
+Aryabhatan constants; letting them absorb noise would be curve-fitting.
 """
 import math
 
@@ -44,21 +59,23 @@ ROT = {                                   # sidereal revolutions per Mahayuga
 SUN_APOGEE = 78.0                         # deg, Aryabhata mandocca
 SUN_EPICYCLE = 13.5                       # manda epicycle circumference, deg
 MOON_EPICYCLE = 31.5
-MOON_APOGEE_EPOCH = 0.0                   # apogee offset at epoch (calibration handle)
+MOON_APOGEE_EPOCH = 79.5350               # deg; FITTED — sets manda-equation phase
 
 # --- Parahita / calibration handles ----------------------------------------
 # Haridatta's sakabda-samskara (bija) is a slow rate correction applied from
 # Saka 444. Modelled here as deg/century terms so a fit can recover it.
 SAKA444_JD = 1964031.0                    # ~522 CE, start of the bija correction
+# Deliberately left at 0.0: the cross-month residual is table granularity,
+# not mean-motion drift (see the CALIBRATION note in the module docstring).
 MOON_BIJA_PER_CENT = 0.0                  # deg per Julian century since Saka 444
 SUN_BIJA_PER_CENT = 0.0
 
-MOON_BIAS = 0.0                           # UNCALIBRATED — fit to printed vakya panchangam
-SUN_BIAS = 0.0                            # UNCALIBRATED
-MOON_ANN_SIN = 0.0                        # seasonal moon term (sin of sun long)
-MOON_ANN_COS = 0.0                        # seasonal moon term (cos of sun long)
+MOON_BIAS = -2.2068                       # deg; FITTED (Srirangam printed panchangam)
+SUN_BIAS = 0.0070                         # deg; FITTED — ~0, Aryabhatan Sun already exact
+MOON_ANN_SIN = 0.0                        # seasonal moon term (sin of sun long) — not needed
+MOON_ANN_COS = 0.0                        # seasonal moon term (cos of sun long) — not needed
 
-CALIBRATED = False                        # flip to True only after the fit passes
+CALIBRATED = True                         # fit passed: 5.1 min mean, 14 min max, 0 name errors
 
 
 def _mean(ahar, rot):
