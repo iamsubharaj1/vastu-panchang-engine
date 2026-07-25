@@ -25,6 +25,6 @@ def panchang(
     lon: float = Query(...),
     tz: float = Query(5.5),
     elev: float = Query(0.0),
-    reckoning: str = Query("drik", pattern="^(drik|surya_siddhanta)$"),
+    reckoning: str = Query("drik", pattern="^(drik|surya_siddhanta|vakya)$"),
 ):
     return compute(year, month, day, lat, lon, tz, elev, reckoning=reckoning)
