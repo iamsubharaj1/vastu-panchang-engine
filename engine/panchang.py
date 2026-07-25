@@ -43,6 +43,13 @@ CHOG_ORDER = ["Udveg","Chal","Labh","Amrit","Kaal","Shubh","Rog"]
 CHOG_START = {0:"Udveg",1:"Amrit",2:"Rog",3:"Labh",4:"Shubh",5:"Chal",6:"Kaal"}
 
 
+METHOD_LABEL = {
+    "drik": "Drik (Swiss Ephemeris)",
+    "surya_siddhanta": "Surya Siddhanta (traditional)",
+    "vakya": "Vakya (Aryabhatan / Parahita, traditional)",
+}
+
+
 def _flags(speed=True):
     f = swe.FLG_SIDEREAL
     if USE_MOSHIER:
@@ -59,16 +66,27 @@ def _pos(jd, body):
     return r[0][0] % 360.0, r[0][3]  # longitude(sidereal), speed deg/day
 
 
-RECKONING = "drik"  # "drik" | "surya_siddhanta"
+RECKONING = "drik"  # "drik" | "surya_siddhanta" | "vakya"
+
+
+def _traditional_module():
+    """Return the sidereal (non-Drik) model module for the active reckoning."""
+    if RECKONING == "surya_siddhanta":
+        from engine import surya_siddhanta as mod
+        return mod
+    if RECKONING == "vakya":
+        from engine import vakya as mod
+        return mod
+    return None
 
 
 def _sm(jd):
     """(sun_lon, sun_speed, moon_lon, moon_speed) per active reckoning."""
-    if RECKONING == "surya_siddhanta":
-        from engine import surya_siddhanta as ss
+    mod = _traditional_module()
+    if mod is not None:
         dt = 1.0 / 1440.0  # 1-min finite difference for speed
-        s0, m0 = ss.sun_moon(jd)
-        s1, m1 = ss.sun_moon(jd + dt)
+        s0, m0 = mod.sun_moon(jd)
+        s1, m1 = mod.sun_moon(jd + dt)
         ssp = (((s1 - s0 + 180) % 360) - 180) / dt
         msp = (((m1 - m0 + 180) % 360) - 180) / dt
         return s0, ssp, m0, msp
@@ -173,7 +191,7 @@ def compute(year, month, day, lat, lon, tz, elevation=0.0, reckoning="drik"):
         "date": "%04d-%02d-%02d" % (year, month, day),
         "geo": {"lat": lat, "lon": lon, "tz": tz, "elev": elevation},
         "ayanamsa": "Lahiri", "reckoning": reckoning,
-        "method": ("Surya Siddhanta (traditional)" if reckoning == "surya_siddhanta" else "Drik (Swiss Ephemeris)") + (" [moshier]" if USE_MOSHIER and reckoning != "surya_siddhanta" else ""),
+        "method": METHOD_LABEL.get(reckoning, METHOD_LABEL["drik"]) + (" [moshier]" if USE_MOSHIER and reckoning == "drik" else ""),
         "vara": {"index": wd + 1, "name": WD[wd]},
         "sunrise": _hm(sr, tz), "sunset": _hm(ss, tz),
         "moonrise": _hm(mr, tz), "moonset": _hm(ms, tz),

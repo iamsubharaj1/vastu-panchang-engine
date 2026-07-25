@@ -35,7 +35,7 @@ Run: `python -m tests.validate`
 - [x] Calendar: paksha, amanta+purnimanta masa, Bengali month + Bangabda, samvat, ritu, ayana.
 - [x] Reckoning profiles: `drik` (validated) and `surya_siddhanta` (traditional).
 - [x] Festival rule engine + Sankranti detection.
-- [ ] Vakya reckoning (Tamil) — P5.
+- [x] Vakya reckoning (Tamil) — model implemented (`engine/vakya.py`). **UNCALIBRATED.**
 - [ ] Bundle `.se1` files (optional; Moshier already arcsec-accurate).
 
 ## Reckoning & calibration
@@ -45,6 +45,15 @@ Run: `python -m tests.validate`
   (SS omits evection/variation) — this is what shifts some festival dates by a day.
   **Final fit to a specific printed panjika:** feed a few sample dates from the physical
   book into `surya_siddhanta.calibrate(...)` and lock the constants per profile.
+- `compute(..., reckoning="vakya")` = Tamil Vakya, i.e. the **Aryabhatan / Parahita**
+  system that Vararuci's 248 candravakyas tabulate — *not* Surya Siddhanta.
+  Different civil-days/yuga, epicycles, apogee revolutions and epoch (Kali **sunrise**,
+  not midnight). See the header of `engine/vakya.py` for the constant-by-constant diff.
+  **Status: UNCALIBRATED** (`vakya.CALIBRATED = False`, biases 0.0). Uncalibrated it
+  runs ~4-5 deg behind Drik on the Moon, which is the accumulated Aryabhatan drift the
+  per-almanac bias fit is there to absorb. Transcribe days from a printed Vakya
+  panchangam into `tests/calibration_vakya.py`, run `--fit`, lock the biases, then flip
+  `CALIBRATED = True`. **Do not enable a public region on `vakya` before that.**
 
 ## What must NEVER go in this repo
 Business logic, AI prompts, Vastu rules, CRM, pricing, customer data, secrets.
