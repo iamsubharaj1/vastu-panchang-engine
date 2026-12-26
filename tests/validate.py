@@ -52,8 +52,7 @@ def ephem_rise_set(jd_daystart_ut, lat, lon, elev, tz, rise=True):
     ev = obs.next_rising(ephem.Sun()) if rise else obs.next_setting(ephem.Sun())
     jd = float(ev) + DJD
     frac = (jd + tz / 24.0 + 0.5) % 1.0
-    h = frac * 24.0
-    return int(h) * 60 + int(round((h - int(h)) * 60)) % 60
+    return int(round(frac * 1440.0)) % 1440
 
 
 def angdiff(a, b):

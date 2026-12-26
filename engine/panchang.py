@@ -154,8 +154,8 @@ def _hm(jd_ut, tz):
     if jd_ut is None:
         return None
     frac = (jd_ut + tz / 24.0 + 0.5) % 1.0
-    h = frac * 24.0
-    return "%02d:%02d" % (int(h), int(round((h - int(h)) * 60)) % 60)
+    # Round the whole day's minutes, so 16:59.6 carries into 17:00 (and 23:59.6 into 00:00).
+    return "%02d:%02d" % divmod(int(round(frac * 1440.0)) % 1440, 60)
 
 
 def _seg(sr, ss, k):  # k 1-based part of 8
