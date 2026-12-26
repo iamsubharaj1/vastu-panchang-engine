@@ -8,6 +8,8 @@ Smoke build uses Moshier (no data files); set USE_SWIEPH=True in prod after
 bundling Swiss .se1 files.
 """
 
+import threading
+
 import swisseph as swe
 
 USE_MOSHIER = True  # prod: bundle .se1 and flip to False for full Swiss ephemeris
@@ -107,6 +109,7 @@ def _event(jd_ut_daystart, body, rise):
 
 
 GEO = (0.0, 0.0, 0.0)  # set per call
+_ONE_AT_A_TIME = threading.Lock()  # GEO, RECKONING and the ayanamsa are shared, and the API serves requests in threads
 
 
 def _crossing(jd0, kind, step):
@@ -164,6 +167,11 @@ def _seg(sr, ss, k):  # k 1-based part of 8
 
 
 def compute(year, month, day, lat, lon, tz, elevation=0.0, reckoning="drik"):
+    with _ONE_AT_A_TIME:
+        return _compute(year, month, day, lat, lon, tz, elevation, reckoning)
+
+
+def _compute(year, month, day, lat, lon, tz, elevation, reckoning):
     global GEO, RECKONING
     GEO = (lon, lat, elevation)
     RECKONING = reckoning
